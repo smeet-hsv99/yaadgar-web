@@ -11,13 +11,18 @@ interface Props {
   subtitle?: string;
   /** ISO date shown in a <time> element after the subtitle, e.g. "Last updated". */
   updated?: { iso: string; text: string; label?: string };
+  /** A few emojis that float in the page header (decorative). */
+  emojis?: string[];
 }
 
-const { title, description, path, heading, subtitle, updated } = Astro.props;
+const { title, description, path, heading, subtitle, updated, emojis = [] } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} path={path}>
   <div class="page-head">
+    <div class="floaters" aria-hidden="true">
+      {emojis.map((e, i) => <span style={`--k:${i}`}>{e}</span>)}
+    </div>
     <div class="container narrow">
       <h1>{heading}</h1>
       {
@@ -39,3 +44,28 @@ const { title, description, path, heading, subtitle, updated } = Astro.props;
     <slot />
   </div>
 </BaseLayout>
+
+<style>
+  .page-head {
+    position: relative; overflow: hidden;
+    background: linear-gradient(120deg, var(--surface-2), color-mix(in srgb, var(--primary) 14%, var(--surface-2)), var(--surface-2));
+    background-size: 220% 220%;
+  }
+  .page-head .container { position: relative; z-index: 1; }
+  .floaters span {
+    position: absolute; font-size: 2.2rem; opacity: 0.22; pointer-events: none;
+    right: calc(6% + var(--k) * 11%); top: calc(18% + var(--k) * 22%);
+  }
+  .floaters span:nth-child(2) { font-size: 1.6rem; }
+  .floaters span:nth-child(3) { font-size: 2.8rem; top: 8%; }
+  @media (max-width: 759px) { .floaters span { right: calc(4% + var(--k) * 16%); font-size: 1.6rem; } }
+
+  @keyframes head-drift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes floater { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(6deg); } }
+  @keyframes floater-in { from { opacity: 0; } to { opacity: 0.22; } }
+  .floaters span { animation: floater-in 1s ease both; animation-delay: calc(var(--k) * 0.2s + 0.3s); }
+  @media (prefers-reduced-motion: no-preference) {
+    .page-head { animation: head-drift 14s ease-in-out infinite; }
+    .floaters span { animation: floater-in 1s ease both, floater 5s ease-in-out infinite; animation-delay: calc(var(--k) * 0.2s + 0.3s), calc(var(--k) * -1.3s); }
+  }
+</style>

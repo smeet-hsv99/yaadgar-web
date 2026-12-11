@@ -6,6 +6,8 @@ import HeroScene from '../components/HeroScene.astro';
 import FestiveSky from '../components/FestiveSky.astro';
 import Stats from '../components/Stats.astro';
 import WishDemo from '../components/WishDemo.astro';
+import FestivalRibbon from '../components/FestivalRibbon.astro';
+import CalendarDemo from '../components/CalendarDemo.astro';
 import previewBirthdays from '../assets/previews/birthdays-festivals.png';
 import previewAddEvent from '../assets/previews/add-event.png';
 import { SITE, PLAY_STORE_URL } from '../config/site';
@@ -62,7 +64,12 @@ const previews = [
     <FestiveSky />
     <div class="container hero-inner">
       <div>
-        <h1 class="rise">{SITE.name}</h1>
+        <h1 class="title">
+          <span class="sr-only">{SITE.name}</span>
+          <span class="letters" aria-hidden="true">
+            {SITE.name.split('').map((ch, i) => <span class="letter" style={`--li:${i}`}>{ch}</span>)}
+          </span>
+        </h1>
         <p class="tagline rise" style="--d:1">{SITE.tagline}</p>
         <p class="rise" style="--d:2">
           Yaadgar helps you remember birthdays, anniversaries, meetings and festivals. It has reminders, alarms, a Hindu
@@ -99,6 +106,10 @@ const previews = [
     </div>
   </section>
 
+  <FestivalRibbon />
+
+  <CalendarDemo />
+
   <WishDemo />
 
   <section class="section" aria-labelledby="shots-title">
@@ -108,7 +119,7 @@ const previews = [
       <div class="shots">
         {
           previews.map((p, i) => (
-            <figure class="reveal" style={`--d:${i}`}>
+            <figure class:list={['reveal', 'tilt', i === 0 ? 'from-left' : 'from-right']} style={`--d:${i}`} data-tilt="6">
               <Picture
                 src={p.src}
                 alt={p.alt}
@@ -129,7 +140,12 @@ const previews = [
   <section class="section section-alt" aria-labelledby="privacy-title">
     <div class="container narrow">
       <h2 id="privacy-title" class="section-title reveal">Your data stays on your phone</h2>
-      <div class="privacy-box reveal">
+      <div class="privacy-box reveal zoom">
+        <div class="shield" aria-hidden="true">
+          <span class="shield-icon">🛡️</span>
+          <span class="shield-wave"></span>
+          <span class="shield-wave w2"></span>
+        </div>
         <ul>
           {PRIVACY_POINTS.map((p) => <li>{p}</li>)}
         </ul>
@@ -171,6 +187,12 @@ const previews = [
   @media (min-width: 760px) { .shots { grid-template-columns: 1fr 1fr; } }
   .shots figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
   .shots :global(img) { width: 100%; height: auto; }
+  .tilt { position: relative; }
+  .tilt::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.18), transparent 45%);
+  }
+  :global(.tilting).tilt::after { opacity: 1; }
   .shots figcaption { padding: 0.75rem 1rem; color: var(--muted); font-size: 0.9rem; }
 
   .privacy-box {
@@ -178,14 +200,33 @@ const previews = [
     border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow);
   }
   .privacy-box ul { margin: 0; padding-left: 1.2rem; }
+  .privacy-box li::marker { content: '✓  '; color: var(--primary); font-weight: 800; }
+  .shield { position: relative; justify-self: center; display: grid; place-items: center; width: 84px; height: 84px; }
+  .shield > * { grid-area: 1 / 1; }
+  .shield-icon { font-size: 3rem; line-height: 1; z-index: 1; }
+  .shield-wave { width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--primary); opacity: 0; }
+
+  /* Title letters */
+  .title { margin-bottom: 0.3em; }
+  .letters { display: inline-flex; }
+  .letter { display: inline-block; animation: fade 0.5s ease both; animation-delay: calc(var(--li) * 70ms + 0.1s); }
   .privacy-box p { margin: 0; }
 
+  @keyframes letter-wave { 0% { opacity: 0; transform: translateY(40px) rotate(12deg) scale(0.6); } 100% { opacity: 1; transform: none; } }
+  @keyframes letter-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-14px) rotate(-6deg); color: #ffd6f5; } }
+  @keyframes shield-wave { 0% { opacity: 0.7; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.5); } }
   @keyframes drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
   @media (prefers-reduced-motion: no-preference) {
     .hero { animation: drift 16s ease-in-out infinite; }
     .rise { animation: rise 0.7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
     .shots :global(img) { transition: transform 0.5s ease; }
+    :global(.tilting).tilt { box-shadow: 0 24px 50px rgba(59, 36, 184, 0.3); }
+    .letter { animation-name: letter-wave; animation-duration: 0.7s; animation-timing-function: cubic-bezier(.2, .8, .2, 1.4); }
+    .letters:hover .letter { animation: letter-hop 0.6s ease both; animation-delay: calc(var(--li) * 50ms); }
+    .shield-icon { animation: float-y 3s ease-in-out infinite; }
+    :global(.in) .shield-wave { animation: shield-wave 2.8s ease-out infinite; }
+    :global(.in) .shield-wave.w2 { animation-delay: 1.4s; }
     .shots figure:hover :global(img) { transform: scale(1.04); }
   }
 </style>

@@ -47,7 +47,6 @@ const stats = [
 
 <script>
   // Count up from 0 when each number comes into view.
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nums = document.querySelectorAll<HTMLElement>('.stat-num[data-count]');
 
   function countUp(el: HTMLElement) {
@@ -63,7 +62,7 @@ const stats = [
     requestAnimationFrame(step);
   }
 
-  if (!reduce && 'IntersectionObserver' in window && nums.length) {
+  if ('IntersectionObserver' in window && nums.length) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -76,9 +75,7 @@ const stats = [
       { threshold: 0.6 },
     );
     nums.forEach((n) => {
-      // Start from 0 only if it is not already on screen at load.
-      const r = n.getBoundingClientRect();
-      if (r.top > window.innerHeight) n.textContent = '0';
+      n.textContent = '0';
       io.observe(n);
     });
   }

@@ -1,18 +1,32 @@
-<button class="to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+<button class="to-top" type="button" aria-label="Back to top" title="Back to top" hidden>
+  <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+    <circle class="ring-bg" cx="18" cy="18" r="16" pathLength="100"></circle>
+    <circle class="ring-fg" cx="18" cy="18" r="16" pathLength="100"></circle>
+  </svg>
+  <span aria-hidden="true">↑</span>
+</button>
 
 <style>
   .to-top {
     position: fixed; right: 1rem; bottom: 1rem; z-index: 60;
-    width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
     background: linear-gradient(135deg, var(--primary), var(--magenta)); color: #fff;
-    font-size: 1.35rem; font-weight: 800; line-height: 1;
+    font-size: 1.3rem; font-weight: 800; line-height: 1;
     box-shadow: 0 10px 24px rgba(59, 36, 184, 0.35);
     opacity: 0; transform: translateY(16px) scale(0.9); pointer-events: none;
+    transition: opacity 0.3s ease;
   }
+  .to-top > * { grid-area: 1 / 1; }
+  .ring { width: 52px; height: 52px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 2.5; }
+  .ring-bg { stroke: rgba(255, 255, 255, 0.25); }
+  .ring-fg { stroke: #fff; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
   :global(.to-top.show) { opacity: 1; transform: none; pointer-events: auto; }
   @media (prefers-reduced-motion: no-preference) {
-    .to-top { transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.2s ease; }
-    :global(.to-top.show:hover) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(59, 36, 184, 0.45); }
+    .to-top { transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.2, .8, .2, 1.4), box-shadow 0.2s ease; }
+    :global(.to-top.show:hover) { transform: translateY(-4px) scale(1.06); box-shadow: 0 14px 30px rgba(59, 36, 184, 0.45); }
+    .to-top:hover span { animation: float-y 0.9s ease-in-out infinite; }
   }
   @media (min-width: 760px) { .to-top { right: 1.5rem; bottom: 1.5rem; } }
 </style>

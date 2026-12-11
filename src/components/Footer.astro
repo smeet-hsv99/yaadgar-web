@@ -7,6 +7,10 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
+  <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 30 C 240 0, 480 60, 720 30 S 1200 0, 1440 30 V60 H0 Z"></path>
+    <path class="w2" d="M0 38 C 240 10, 480 66, 720 38 S 1200 10, 1440 38 V60 H0 Z"></path>
+  </svg>
   <div class="container footer-inner">
     <nav aria-label="Footer">
       <ul>
@@ -19,7 +23,16 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 2rem 0; font-size: 0.95rem; color: var(--muted); }
+  .site-footer { position: relative; background: var(--surface); padding: 2rem 0; font-size: 0.95rem; color: var(--muted); view-transition-name: site-footer; }
+  .wave { position: absolute; left: -40px; bottom: calc(100% - 1px); width: calc(100% + 80px); height: 40px; display: block; pointer-events: none; }
+  .w1 { fill: var(--surface); }
+  .w2 { fill: var(--primary); opacity: 0.12; }
+  @keyframes wave-move { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-40px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .wave { overflow: visible; }
+    .w2 { animation: wave-move 7s ease-in-out infinite; }
+    .w1 { animation: wave-move 9s ease-in-out infinite reverse; }
+  }
   .footer-inner { display: grid; gap: 1rem; }
   ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
   li { margin: 0; }

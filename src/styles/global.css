@@ -62,6 +62,7 @@ html {
 :target { scroll-margin-top: var(--header-h); }
 
 body {
+  overflow-x: clip;
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
   font-size: 1rem;
@@ -142,28 +143,84 @@ tr:last-child td, tr:last-child th { border-bottom: 0; }
 .table-plain table { min-width: 0; }
 
 /* ======================================================================
-   Animations. Scroll reveals hide content only after main.ts has set up
-   the observer, so everything stays visible without JavaScript.
-   All motion stops for visitors who ask their device to reduce motion.
+   Animations
+   - Full motion by default.
+   - "Reduce motion" (a phone/PC setting): gentle fades, counters and typing
+     still run; big movement (floating, sliding, tilting, scrolling ribbons) stops.
+   - Scroll reveals hide content only after main.ts is ready, so everything is
+     visible without JavaScript.
    ====================================================================== */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ring { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(12deg); } 30% { transform: rotate(-10deg); } 45% { transform: rotate(6deg); } 60% { transform: rotate(-3deg); } }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes glow-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); } 50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes float-y { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+
+/* Scroll reveal: fade only (used for "reduce motion"), slide added below */
+.reveal-ready .reveal { opacity: 0; transition: opacity 0.7s ease; transition-delay: calc(var(--d, 0) * 90ms); }
+.reveal-ready .reveal.in { opacity: 1; }
+
+/* Section titles get a gradient underline that grows in */
+.section-title { position: relative; padding-bottom: 0.45em; }
+.section-title::after {
+  content: ''; position: absolute; left: 50%; bottom: 0; width: 72px; height: 4px; margin-left: -36px;
+  border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--magenta), var(--pink));
+  transform-origin: center;
+}
+.reveal-ready .section-title.reveal::after { transform: scaleX(0); transition: transform 0.8s cubic-bezier(.2, .7, .2, 1) 0.25s; }
+.reveal-ready .section-title.reveal.in::after { transform: scaleX(1); }
+
+/* Buttons: shine sweep */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-120%) skewX(-20deg); pointer-events: none;
+}
+.btn:hover::before { animation: shine 0.8s ease; }
+.btn-light::before { background: linear-gradient(90deg, transparent, rgba(91, 63, 224, 0.18), transparent); }
+
+/* Cross-page transitions (supported browsers; others just load normally) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.25s ease both vt-out; }
+::view-transition-new(root) { animation: 0.35s ease both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+.page-head h1, .page-head p { animation: fade 0.6s ease both; }
+.page-head p { animation-delay: 0.12s; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reveal-ready .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
-  .reveal-ready .reveal.in { opacity: 1; transform: none; }
+  .reveal-ready .reveal { transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
+  .reveal-ready .reveal.in { transform: none; }
+  .reveal-ready .reveal.from-left { transform: translateX(-36px); }
+  .reveal-ready .reveal.from-right { transform: translateX(36px); }
+  .reveal-ready .reveal.zoom { transform: scale(0.92); }
+  .reveal-ready .reveal.in.from-left, .reveal-ready .reveal.in.from-right, .reveal-ready .reveal.in.zoom { transform: none; }
 
   .btn { transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
   .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18); }
   .btn:active { transform: translateY(0) scale(0.98); }
   .badge { animation: pulse 2.4s ease-in-out infinite; }
 
-  .page-head h1, .page-head p { animation: rise 0.6s ease both; }
-  .page-head p { animation-delay: 0.12s; }
+  .page-head h1, .page-head p { animation-name: rise; }
+
+  ::view-transition-old(root) { animation-name: vt-out-slide; }
+  ::view-transition-new(root) { animation-name: vt-in-slide; }
+  @keyframes vt-out-slide { to { opacity: 0; transform: translateY(-14px); } }
+  @keyframes vt-in-slide { from { opacity: 0; transform: translateY(18px); } }
+}
+
+/* 3D tilt (main.ts sets --rx/--ry from the mouse). Applied after any reveal has finished. */
+[data-tilt]:not(.reveal),
+.reveal-ready [data-tilt].reveal.in.done {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.2s ease-out, box-shadow 0.3s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
