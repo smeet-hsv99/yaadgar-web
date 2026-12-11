@@ -1,0 +1,172 @@
+---
+// An example month like the app's calendar: days pop in, markers appear, and a highlight
+// moves between the marked days. The lunar days are in a consistent order
+// (Purnima -> Ekadashi -> Amavasya/Diwali -> Bhai Dooj two days later).
+const offset = 3; // the 1st falls on a Wednesday
+const days = 30;
+const marks: Record<number, { e: string; title: string; sub: string; kind: string }> = {
+  6: { e: '🌕', title: 'Purnima', sub: 'Full moon · tithi on your phone', kind: 'moon' },
+  12: { e: '🎂', title: "Mom's Birthday", sub: 'Reminder 1 day before · Wish ready', kind: 'bday' },
+  17: { e: '🌿', title: 'Ekadashi', sub: 'Vrat day · reminded every month', kind: 'vrat' },
+  21: { e: '🪔', title: 'Diwali', sub: 'Amavasya · send wishes to a group', kind: 'fest' },
+  23: { e: '👫', title: 'Bhai Dooj', sub: 'Festival · reminded every year', kind: 'fest' },
+  27: { e: '💼', title: 'Team Meeting', sub: '11:00 AM · 10 minutes before', kind: 'meet' },
+};
+const order = Object.keys(marks).map(Number);
+const first = marks[order[0]!]!;
+const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+---
+
+<section class="section" aria-labelledby="cal-title">
+  <div class="container cal-grid">
+    <div class="cal-copy reveal from-left">
+      <h2 id="cal-title">Your calendar, with Hindu dates and festivals</h2>
+      <p>
+        See birthdays, meetings and festivals together. Switch between English and Hindu dates, or show both, and open the
+        Panchang for any day. Everything is worked out on your phone, even without the internet.
+      </p>
+      <ul class="cal-points">
+        <li>📅 Month, week, day and year views</li>
+        <li>🪔 Tithi, nakshatra, Choghadiya and Rahukaal</li>
+        <li>🔔 Reminded about any festival, every year</li>
+      </ul>
+    </div>
+
+    <div class="cal-card reveal from-right" data-tilt="6" data-order={JSON.stringify(order)}>
+      <div class="cal-head">
+        <strong>Example month</strong>
+        <span class="cal-tabs" aria-hidden="true"><span>English</span><span class="on">Both</span><span>Hindu</span></span>
+      </div>
+      <div class="cal-week" aria-hidden="true">{weekdays.map((w) => <span>{w}</span>)}</div>
+      <ol class="cal-days" aria-label="Example month with marked days">
+        {Array.from({ length: offset }, () => <li class="blank" aria-hidden="true"></li>)}
+        {
+          Array.from({ length: days }, (_, i) => {
+            const d = i + 1;
+            const m = marks[d];
+            return (
+              <li
+                class:list={['day', m && `mark ${m.kind}`, { active: d === order[0] }]}
+                style={`--i:${i}`}
+                data-day={d}
+                data-e={m?.e}
+                data-title={m?.title}
+                data-sub={m?.sub}
+              >
+                <span class="num">{d}</span>
+                {m && <span class="dot" aria-label={m.title}>{m.e}</span>}
+              </li>
+            );
+          })
+        }
+      </ol>
+      <div class="cal-detail" aria-live="polite">
+        <span class="d-emoji" aria-hidden="true">{first.e}</span>
+        <span class="d-text">
+          <strong class="d-title">{order[0]} · {first.title}</strong>
+          <span class="d-sub">{first.sub}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cal-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 860px) { .cal-grid { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  .cal-copy h2 { margin-top: 0; }
+  .cal-copy p { color: var(--muted); }
+  .cal-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .cal-points li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0; }
+
+  .cal-card {
+    width: min(100%, 420px); margin: 0 auto; padding: 1rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(59, 36, 184, 0.22);
+  }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .cal-tabs { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+  .cal-tabs span { padding: 0.2rem 0.55rem; border-radius: 999px; }
+  .cal-tabs .on { background: var(--primary); color: #fff; }
+
+  .cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-week span { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding-bottom: 0.3rem; }
+  .cal-days { list-style: none; margin: 0; padding: 0; }
+  .cal-days li { margin: 0; }
+  .day {
+    position: relative; aspect-ratio: 1; display: grid; place-items: center;
+    border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+    background: var(--surface-2);
+  }
+  .mark { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .mark.bday { background: color-mix(in srgb, var(--pink) 18%, var(--surface)); }
+  .mark.fest { background: color-mix(in srgb, #f59e0b 22%, var(--surface)); }
+  .dot { position: absolute; right: -3px; top: -6px; font-size: 0.85rem; line-height: 1; }
+  .day.active { background: linear-gradient(135deg, var(--primary), var(--magenta)); color: #fff; box-shadow: 0 6px 16px rgba(91, 63, 224, 0.45); }
+
+  .cal-detail {
+    display: flex; align-items: center; gap: 0.7rem; margin-top: 0.9rem; padding: 0.7rem 0.85rem;
+    border-radius: 14px; background: var(--surface-2); min-height: 62px;
+  }
+  .d-emoji { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--surface); font-size: 1.35rem; }
+  .d-text { display: grid; }
+  .d-sub { color: var(--muted); font-size: 0.85rem; }
+  :global(.cal-detail.swap) .d-emoji, :global(.cal-detail.swap) .d-text { animation: fade 0.45s ease both; }
+
+  @keyframes cell-pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+  @keyframes dot-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
+  @keyframes active-pulse { 0%, 100% { box-shadow: 0 6px 16px rgba(91, 63, 224, 0.45); } 50% { box-shadow: 0 6px 22px rgba(192, 38, 211, 0.65); } }
+
+  /* Days fade in (all motion settings) */
+  :global(.reveal-ready) .cal-card .day { opacity: 0; }
+  :global(.reveal-ready) .cal-card.in .day { animation: fade 0.4s ease both; animation-delay: calc(var(--i) * 18ms + 0.2s); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.reveal-ready) .cal-card.in .day { animation-name: cell-pop; animation-timing-function: cubic-bezier(.2, .8, .2, 1.3); }
+    .dot { animation: dot-bounce 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.07s); }
+    .day { transition: background-color 0.4s ease, color 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease; }
+    .day.active { transform: scale(1.12); animation: active-pulse 1.8s ease-in-out infinite; z-index: 1; }
+    :global(.cal-detail.swap) .d-emoji { animation: cell-pop 0.45s cubic-bezier(.2, .8, .2, 1.3) both; }
+    :global(.cal-detail.swap) .d-text { animation: rise 0.45s ease both; }
+  }
+</style>
+
+<script>
+  // Move the highlight from one marked day to the next while the card is visible.
+  const card = document.querySelector<HTMLElement>('.cal-card[data-order]');
+  if (card && 'IntersectionObserver' in window) {
+    const order: number[] = JSON.parse(card.dataset.order ?? '[]');
+    const detail = card.querySelector<HTMLElement>('.cal-detail')!;
+    const emoji = detail.querySelector<HTMLElement>('.d-emoji')!;
+    const title = detail.querySelector<HTMLElement>('.d-title')!;
+    const sub = detail.querySelector<HTMLElement>('.d-sub')!;
+    let idx = 0;
+    let timer = 0;
+
+    const show = (i: number) => {
+      const day = card.querySelector<HTMLElement>(`.day[data-day="${order[i]}"]`);
+      if (!day) return;
+      card.querySelectorAll('.day.active').forEach((d) => d.classList.remove('active'));
+      day.classList.add('active');
+      detail.classList.remove('swap');
+      void detail.offsetWidth; // restart the animation
+      emoji.textContent = day.dataset.e ?? '';
+      title.textContent = `${day.dataset.day} · ${day.dataset.title ?? ''}`;
+      sub.textContent = day.dataset.sub ?? '';
+      detail.classList.add('swap');
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        window.clearInterval(timer);
+        if (entry?.isIntersecting) {
+          timer = window.setInterval(() => {
+            idx = (idx + 1) % order.length;
+            show(idx);
+          }, 2200);
+        }
+      },
+      { threshold: 0.35 },
+    ).observe(card);
+  }
+</script>

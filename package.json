@@ -1,0 +1,24 @@
+{
+  "name": "yaadgar-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official website of the Yaadgar Android app, built with Astro.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

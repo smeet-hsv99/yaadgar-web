@@ -1,0 +1,82 @@
+---
+// App facts that count up when they scroll into view. The final numbers are in the HTML,
+// so they are correct without JavaScript.
+const stats = [
+  { value: 15, label: 'greeting card frames', emoji: '🖼️' },
+  { value: 8, label: 'home screen widgets', emoji: '📱' },
+  { value: 3, label: 'app languages', emoji: '🗣️' },
+  { value: 20, label: 'Indian cities for Panchang', emoji: '🏙️' },
+];
+---
+
+<section class="stats-wrap" aria-label="Yaadgar in numbers">
+  <div class="container">
+    <ul class="stats">
+      {
+        stats.map((s, i) => (
+          <li class="stat reveal" style={`--d:${i}`}>
+            <span class="stat-emoji" aria-hidden="true">{s.emoji}</span>
+            <span class="stat-num" data-count={s.value}>{s.value}</span>
+            <span class="stat-label">{s.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .stats-wrap { position: relative; z-index: 2; margin-top: -2.2rem; }
+  .stats {
+    list-style: none; margin: 0; padding: 1rem;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(59, 36, 184, 0.18);
+  }
+  @media (min-width: 760px) { .stats { grid-template-columns: repeat(4, 1fr); padding: 1.25rem; } }
+  .stat { display: grid; justify-items: center; text-align: center; gap: 0.1rem; margin: 0; padding: 0.5rem; }
+  .stat-emoji { font-size: 1.4rem; }
+  .stat-num {
+    font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.1;
+    background: linear-gradient(135deg, var(--primary), var(--magenta));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label { color: var(--muted); font-size: 0.88rem; }
+</style>
+
+<script>
+  // Count up from 0 when each number comes into view.
+  const nums = document.querySelectorAll<HTMLElement>('.stat-num[data-count]');
+
+  function countUp(el: HTMLElement) {
+    const end = Number(el.dataset.count);
+    const start = performance.now();
+    const dur = 1400;
+    const step = (now: number) => {
+      const p = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(end * eased));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  if ('IntersectionObserver' in window && nums.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            countUp(e.target as HTMLElement);
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.6 },
+    );
+    nums.forEach((n) => {
+      n.textContent = '0';
+      io.observe(n);
+    });
+  }
+</script>

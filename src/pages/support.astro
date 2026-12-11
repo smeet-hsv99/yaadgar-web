@@ -1,0 +1,104 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../config/site';
+import { FAQ } from '../data/content';
+import { url } from '../lib/url';
+
+const supportMail = `mailto:${SITE.email}?subject=Yaadgar%20support`;
+const bugMail = `mailto:${SITE.email}?subject=Yaadgar%20bug%20report`;
+
+const appInfo = [
+  ['Current version', SITE.appVersion],
+  ['Platform', `${SITE.minAndroid} or newer`],
+  ['Languages', `${SITE.languages} (wishes also in Hinglish)`],
+  ['Package name', SITE.packageName],
+  ['Made by', SITE.maker],
+];
+
+// FAQ structured data, so search engines can show the answers.
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.join(' ') },
+  })),
+};
+---
+
+<PageLayout
+  emojis={['💬', '🛠️', '❓']}
+  title="Support & FAQ | Yaadgar"
+  description="Get help with Yaadgar: reminders and alarms not arriving, battery settings, wishes, festival dates, backups, and how to contact us or report a bug."
+  path="support/"
+  heading="Support"
+  subtitle="Help with Yaadgar, answers to common questions, and how to contact us."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+  <h2 id="contact">Contact us</h2>
+  <p>Email: <a href={supportMail}>{SITE.email}</a></p>
+  <p>
+    You can also open <strong>Contact Us</strong> inside the app. That email already includes your app version. We
+    usually reply within a few working days.
+  </p>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <div class="faq">
+    {
+      FAQ.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <div class="answer">
+            {f.a.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        </details>
+      ))
+    }
+  </div>
+  <p>More about your data: read the <a href={url('privacy-policy/')}>Privacy Policy</a>.</p>
+
+  <h2 id="bug">Report a bug</h2>
+  <p>Send an email to <a href={bugMail}>{SITE.email}</a> and include:</p>
+  <ol>
+    <li>your phone model and Android version;</li>
+    <li>the Yaadgar version (shown in the app under More &gt; About Yaadgar);</li>
+    <li>what you did, step by step;</li>
+    <li>what you expected, and what happened instead;</li>
+    <li>a screenshot or screen recording, if you can.</li>
+  </ol>
+  <p>
+    Please do not send your backup file unless we ask for it, because it contains your personal events and contacts.
+  </p>
+
+  <h2 id="version">App information</h2>
+  <div class="table-wrap table-plain">
+    <table>
+      <tbody>
+        {
+          appInfo.map(([k, v]) => (
+            <tr>
+              <th scope="row">{k}</th>
+              <td>{k === 'Package name' ? <code>{v}</code> : v}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</PageLayout>
+
+<style>
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.2rem 1rem; margin-bottom: 0.75rem; }
+  summary { cursor: pointer; font-weight: 700; padding: 0.75rem 0; min-height: 44px; }
+  summary:hover { color: var(--link); }
+  details[open] summary { border-bottom: 1px solid var(--border); margin-bottom: 0.75rem; }
+  .answer p:last-child { margin-bottom: 0.75rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    summary { transition: color 0.2s ease; }
+    details[open] .answer { animation: rise 0.35s ease both; }
+  }
+</style>

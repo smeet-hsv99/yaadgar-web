@@ -1,0 +1,77 @@
+---
+// Two rows of festivals (all from the app's own festival and holiday lists) that scroll
+// in opposite directions. The second copy of each row only exists to make the loop seamless.
+const rows = [
+  [
+    ['🪔', 'Diwali'], ['🎨', 'Holi'], ['🪁', 'Makar Sankranti'], ['💃', 'Navratri'], ['🏹', 'Dussehra'],
+    ['🧵', 'Raksha Bandhan'], ['🦚', 'Janmashtami'], ['🐘', 'Ganesh Chaturthi'], ['🔱', 'Maha Shivratri'],
+    ['🙏', 'Ram Navami'], ['🪙', 'Dhanteras'], ['🌕', 'Guru Purnima'],
+  ],
+  [
+    ['👫', 'Bhai Dooj'], ['🌸', 'Gudi Padwa'], ['🌼', 'Ugadi'], ['🛶', 'Onam'], ['🍚', 'Pongal'],
+    ['☀️', 'Chhath Puja'], ['🌙', 'Eid-ul-Fitr'], ['🎄', 'Christmas'], ['✨', 'Guru Nanak Jayanti'],
+    ['🐒', 'Hanuman Jayanti'], ['🌿', 'Ekadashi'], ['🌑', 'Amavasya'],
+  ],
+];
+---
+
+<section class="ribbon-section" aria-labelledby="fest-title">
+  <div class="container">
+    <h2 id="fest-title" class="section-title reveal">Every festival, remembered</h2>
+    <p class="section-lead reveal">
+      Public holidays of India and regional festivals, worked out on your phone. Tap one in the app to be reminded every
+      year.
+    </p>
+  </div>
+  {
+    rows.map((row, r) => (
+      <div class:list={['ribbon', { reverse: r === 1 }]}>
+        <ul class="track">
+          {row.map(([e, name]) => (
+            <li class="chip">
+              <span aria-hidden="true">{e}</span> {name}
+            </li>
+          ))}
+          {row.map(([e, name]) => (
+            <li class="chip dup" aria-hidden="true">
+              <span>{e}</span> {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .ribbon-section { padding: 3rem 0 2.5rem; overflow: hidden; background: var(--surface-2); }
+  .ribbon {
+    overflow: hidden; padding: 0.4rem 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .track { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .dup { display: none; }
+  .chip {
+    flex: none; margin: 0; display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.55rem 1rem; border-radius: 999px; white-space: nowrap;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+    font-weight: 700; font-size: 0.95rem;
+  }
+  .chip span { font-size: 1.2rem; }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; padding-right: 0.75rem; animation: marquee 42s linear infinite; }
+    .reverse .track { animation-direction: reverse; animation-duration: 48s; }
+    .dup { display: inline-flex; }
+    .ribbon:hover .track { animation-play-state: paused; }
+    .chip { transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease; }
+    .chip:hover { transform: translateY(-4px) scale(1.05); border-color: var(--primary); }
+  }
+  /* Reduce motion: one static row each, wrapped */
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon { -webkit-mask-image: none; mask-image: none; padding: 0.4rem 1.25rem; }
+    .reverse { display: none; }
+  }
+</style>
