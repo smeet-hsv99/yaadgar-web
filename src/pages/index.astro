@@ -1,8 +1,11 @@
 ---
-import { Image, Picture } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FeatureCard from '../components/FeatureCard.astro';
-import appIcon from '../assets/app-icon.png';
+import HeroScene from '../components/HeroScene.astro';
+import FestiveSky from '../components/FestiveSky.astro';
+import Stats from '../components/Stats.astro';
+import WishDemo from '../components/WishDemo.astro';
 import previewBirthdays from '../assets/previews/birthdays-festivals.png';
 import previewAddEvent from '../assets/previews/add-event.png';
 import { SITE, PLAY_STORE_URL } from '../config/site';
@@ -56,6 +59,7 @@ const previews = [
   jsonLd={jsonLd}
 >
   <section class="hero">
+    <FestiveSky />
     <div class="container hero-inner">
       <div>
         <h1 class="rise">{SITE.name}</h1>
@@ -71,27 +75,17 @@ const previews = [
           </a>
           <a class="btn btn-outline" href={url('privacy-policy/')}>Read the Privacy Policy</a>
         </div>
-        <p class="note rise" style="--d:4">
+        <p class="hero-note rise" style="--d:4">
           Free Android app with ads. Version {SITE.appVersion}. Needs {SITE.minAndroid} or newer.
         </p>
       </div>
       <div class="hero-art">
-        <Image
-          class="hero-icon"
-          src={appIcon}
-          alt="Yaadgar app icon: a calendar with a heart and a golden bell"
-          width={220}
-          height={220}
-          densities={[1, 2]}
-          loading="eager"
-          fetchpriority="high"
-        />
-        <span class="spark s1" aria-hidden="true">✦</span>
-        <span class="spark s2" aria-hidden="true">✦</span>
-        <span class="spark s3" aria-hidden="true">✦</span>
+        <HeroScene />
       </div>
     </div>
   </section>
+
+  <Stats />
 
   <section class="section" aria-labelledby="features-title">
     <div class="container">
@@ -105,7 +99,9 @@ const previews = [
     </div>
   </section>
 
-  <section class="section section-alt" aria-labelledby="shots-title">
+  <WishDemo />
+
+  <section class="section" aria-labelledby="shots-title">
     <div class="container">
       <h2 id="shots-title" class="section-title reveal">A look at Yaadgar</h2>
       <p class="section-lead reveal">Design previews. The screens in the app may look a little different.</p>
@@ -130,7 +126,7 @@ const previews = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="privacy-title">
+  <section class="section section-alt" aria-labelledby="privacy-title">
     <div class="container narrow">
       <h2 id="privacy-title" class="section-title reveal">Your data stays on your phone</h2>
       <div class="privacy-box reveal">
@@ -145,24 +141,26 @@ const previews = [
 
 <style>
   .hero {
+    padding-bottom: 4.5rem;
     background: linear-gradient(135deg, var(--primary-dark), var(--primary) 45%, var(--magenta));
     background-size: 200% 200%;
     color: #fff;
-    padding: 3.5rem 0 3rem;
+    padding-top: 3.5rem;
   }
   .hero-inner { display: grid; gap: 2rem; align-items: center; }
   .hero h1 { color: #fff; margin-bottom: 0.3em; }
   .tagline { font-size: clamp(1.15rem, 3.5vw, 1.45rem); font-weight: 600; margin-bottom: 0.8em; color: #fff; }
   .hero p { color: #f1eeff; max-width: 38rem; }
-  .hero .note { font-size: 0.9rem; color: #e6defd; }
-  .hero-art { position: relative; justify-self: start; }
-  .hero-art :global(.hero-icon) { width: 160px; height: 160px; border-radius: 36px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
-  .spark { display: none; }
+  .hero-note { font-size: 0.9rem; color: #e6defd; }
+  .hero { position: relative; overflow: hidden; }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero-art { width: 100%; }
   @media (min-width: 760px) {
-    .hero { padding: 5rem 0 4.5rem; }
+    .hero { padding-top: 5rem; padding-bottom: 5.5rem; }
+  }
+  @media (min-width: 960px) {
     .hero-inner { grid-template-columns: 1fr auto; }
-    .hero-art { justify-self: end; }
-    .hero-art :global(.hero-icon) { width: 220px; height: 220px; border-radius: 48px; }
+    .hero-art { width: auto; justify-self: end; margin-right: 2.5rem; }
   }
 
   .cards { display: grid; gap: 1rem; grid-template-columns: 1fr; list-style: none; padding: 0; margin: 0; }
@@ -182,21 +180,11 @@ const previews = [
   .privacy-box ul { margin: 0; padding-left: 1.2rem; }
   .privacy-box p { margin: 0; }
 
-  @keyframes pop { 0% { opacity: 0; transform: scale(0.7) rotate(-8deg); } 70% { opacity: 1; transform: scale(1.05) rotate(2deg); } 100% { transform: none; } }
-  @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(-2deg); } }
-  @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(90deg); } }
-  @keyframes glow { 0%, 100% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); } 50% { box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), 0 0 40px 6px rgba(255, 190, 240, 0.35); } }
   @keyframes drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
   @media (prefers-reduced-motion: no-preference) {
     .hero { animation: drift 16s ease-in-out infinite; }
     .rise { animation: rise 0.7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
-    .hero-art { animation: pop 0.9s cubic-bezier(.2, .8, .2, 1) 0.25s both; }
-    .hero-art :global(.hero-icon) { animation: float 5s ease-in-out 1.2s infinite, glow 5s ease-in-out 1.2s infinite; }
-    .spark { display: block; position: absolute; color: #fff3c4; font-size: 1.4rem; pointer-events: none; animation: twinkle 2.6s ease-in-out infinite; }
-    .s1 { top: -6%; right: -4%; }
-    .s2 { bottom: 8%; left: -10%; font-size: 1rem; animation-delay: 0.9s; }
-    .s3 { top: 40%; right: -14%; font-size: 0.9rem; animation-delay: 1.7s; }
     .shots :global(img) { transition: transform 0.5s ease; }
     .shots figure:hover :global(img) { transform: scale(1.04); }
   }

@@ -1,0 +1,167 @@
+---
+// A birthday wish being typed in each language, the way Yaadgar prepares a message for you.
+const wishes = [
+  { lang: 'en', label: 'English', text: 'Happy Birthday, Mom! 🎂 Wishing you good health, happiness and lots of love.' },
+  { lang: 'gu', label: 'ગુજરાતી', text: 'જન્મદિવસની હાર્દિક શુભેચ્છાઓ, મમ્મી! 🎂 તમને સારું સ્વાસ્થ્ય અને ખૂબ ખુશીઓ મળે.' },
+  { lang: 'hi', label: 'हिन्दी', text: 'जन्मदिन की हार्दिक शुभकामनाएँ, मम्मी! 🎂 आपको अच्छी सेहत और ढेर सारी खुशियाँ मिलें।' },
+  { lang: 'en-IN', label: 'Hinglish', text: 'Janmdin ki hardik shubhkamnayein, Mummy! 🎂 Aapko achhi sehat aur dher saari khushiyan milein.' },
+];
+const first = wishes[0]!;
+---
+
+<section class="section section-alt" aria-labelledby="wish-title">
+  <div class="container wish-grid">
+    <div class="wish-copy reveal">
+      <h2 id="wish-title">Wishes, ready in your language</h2>
+      <p>
+        On someone's special day, Yaadgar opens WhatsApp, Telegram or SMS with a wish already written, in English,
+        Gujarati, Hindi or Hinglish. Pick a tone, check the message and tap <strong>Send</strong>.
+      </p>
+      <ul class="wish-points">
+        <li>💌 Pick a tone that suits the person</li>
+        <li>👨‍👩‍👧 Send to a whole wish group, one tap each</li>
+        <li>🌙 Midnight reminder, so you can wish first</li>
+      </ul>
+    </div>
+
+    <div class="phone reveal" style="--d:1">
+      <div class="chat-head">
+        <span class="avatar" aria-hidden="true">👩</span>
+        <span>
+          <strong>Mom</strong>
+          <small>Birthday today 🎂</small>
+        </span>
+      </div>
+      <div class="chips" role="list" aria-label="Wish languages">
+        {wishes.map((w, i) => <span role="listitem" class:list={['chip', { active: i === 0 }]} data-i={i}>{w.label}</span>)}
+      </div>
+      <div class="chat-body">
+        <p class="bubble" lang={first.lang} data-wishes={JSON.stringify(wishes)}>
+          <span class="typed">{first.text}</span><span class="caret" aria-hidden="true"></span>
+        </p>
+        <span class="ready">Message ready ✓</span>
+      </div>
+      <div class="chat-foot">
+        <span class="input-fake" aria-hidden="true">Your wish is ready</span>
+        <span class="send" aria-hidden="true">Send ➤</span>
+      </div>
+      <p class="sr-only">Example: Yaadgar writes a birthday wish in English, Gujarati, Hindi and Hinglish.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wish-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 860px) { .wish-grid { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+  .wish-copy h2 { margin-top: 0; }
+  .wish-copy p { color: var(--muted); }
+  .wish-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .wish-points li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0; }
+
+  .phone {
+    width: min(100%, 400px); margin: 0 auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(59, 36, 184, 0.25); overflow: hidden;
+  }
+  .chat-head {
+    display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1rem;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary) 60%, var(--magenta)); color: #fff;
+  }
+  .chat-head small { display: block; opacity: 0.85; font-size: 0.78rem; }
+  .avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); font-size: 1.3rem; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.8rem 1rem 0; }
+  .chip { font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .chip.active { background: var(--primary); color: #fff; }
+
+  .chat-body { padding: 1rem; min-height: 190px; display: grid; align-content: start; gap: 0.4rem; }
+  .bubble {
+    justify-self: end; max-width: 92%; margin: 0;
+    padding: 0.75rem 0.95rem; border-radius: 18px 18px 4px 18px;
+    background: linear-gradient(135deg, var(--primary), var(--magenta)); color: #fff;
+    font-size: 1rem; line-height: 1.5; box-shadow: 0 8px 20px rgba(91, 63, 224, 0.3);
+    min-height: 3.2em;
+  }
+  .caret { display: none; width: 2px; height: 1.05em; margin-left: 2px; background: #fff; vertical-align: -0.15em; }
+  .ready { justify-self: end; font-size: 0.75rem; color: var(--muted); }
+
+  .chat-foot { display: flex; gap: 0.5rem; align-items: center; padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--border); }
+  .input-fake { flex: 1; padding: 0.55rem 0.9rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 0.85rem; }
+  .send { padding: 0.55rem 1rem; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.85rem; }
+
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes tap { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(91, 63, 224, 0.5); } 50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(91, 63, 224, 0); } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .caret { display: inline-block; animation: blink 1s step-end infinite; }
+    .send { animation: tap 2s ease-in-out infinite; }
+    .chip { transition: background-color 0.3s ease, color 0.3s ease; }
+    :global(.ready.show) { animation: fade-up 0.35s ease both; }
+  }
+</style>
+
+<script>
+  // Types each wish letter by letter (by whole characters, so Gujarati and Hindi never break),
+  // waits, then moves to the next language. Runs only while visible.
+  type Wish = { lang: string; label: string; text: string };
+
+  const bubble = document.querySelector<HTMLElement>('.bubble[data-wishes]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (bubble && !reduce) {
+    const wishes: Wish[] = JSON.parse(bubble.dataset.wishes ?? '[]');
+    const typed = bubble.querySelector<HTMLElement>('.typed')!;
+    const chips = document.querySelectorAll<HTMLElement>('.chip');
+    const ready = document.querySelector<HTMLElement>('.ready');
+
+    const split = (s: string): string[] => {
+      if ('Segmenter' in Intl) {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        return Array.from(seg.segment(s), (x) => x.segment);
+      }
+      return Array.from(s);
+    };
+
+    let index = 0;
+    let visible = false;
+    let running = false;
+
+    const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+
+    async function loop() {
+      if (running) return;
+      running = true;
+      while (visible) {
+        const w = wishes[index]!;
+        bubble!.lang = w.lang;
+        chips.forEach((c) => c.classList.toggle('active', Number(c.dataset.i) === index));
+        ready?.classList.remove('show');
+        if (ready) ready.style.visibility = 'hidden';
+        const parts = split(w.text);
+        typed.textContent = '';
+        for (let i = 0; i < parts.length && visible; i++) {
+          typed.textContent += parts[i];
+          await wait(parts[i] === ' ' ? 25 : 38);
+        }
+        if (!visible) break;
+        if (ready) {
+          ready.style.visibility = 'visible';
+          ready.classList.add('show');
+        }
+        await wait(2600);
+        index = (index + 1) % wishes.length;
+      }
+      running = false;
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        // When hidden, the loop finishes its current wait and stops by itself.
+        visible = !!entry?.isIntersecting;
+        if (visible) loop();
+      },
+      { threshold: 0.3 },
+    ).observe(bubble);
+  }
+</script>

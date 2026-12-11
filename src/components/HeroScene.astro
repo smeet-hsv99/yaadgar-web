@@ -1,0 +1,121 @@
+---
+// The app icon with reminder notifications popping up around it, like the real app.
+import { Image } from 'astro:assets';
+import appIcon from '../assets/app-icon.png';
+
+const notes = [
+  { emoji: '🎂', title: "Mom's Birthday", text: 'Tomorrow, 9:00 AM', cls: 'n1' },
+  { emoji: '🪔', title: 'Diwali', text: 'In 3 days · Send wishes', cls: 'n2' },
+  { emoji: '⏰', title: 'Alarm', text: '6:30 AM · Weekdays', cls: 'n3' },
+];
+---
+
+<div class="scene">
+  <div class="icon-ring">
+    <Image
+      class="hero-icon"
+      src={appIcon}
+      alt="Yaadgar app icon: a calendar with a heart and a golden bell"
+      width={220}
+      height={220}
+      densities={[1, 2]}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <span class="pulse-ring" aria-hidden="true"></span>
+  <span class="pulse-ring r2" aria-hidden="true"></span>
+
+  {
+    notes.map((n) => (
+      <div class={`note ${n.cls}`} aria-hidden="true">
+        <span class="note-emoji">{n.emoji}</span>
+        <span class="note-body">
+          <span class="note-app">Yaadgar · now</span>
+          <strong>{n.title}</strong>
+          <span>{n.text}</span>
+        </span>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    width: min(100%, 340px);
+    height: 250px;
+    margin: 0 auto;
+  }
+  /* Phone: icon on the left, notifications stacked on the right (no overlap). */
+  .icon-ring {
+    position: absolute; left: 0; top: 50%;
+    width: 120px; height: 120px; margin: -60px 0 0 0;
+    z-index: 2;
+  }
+  .icon-ring :global(.hero-icon) {
+    width: 120px; height: 120px; border-radius: 28px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  /* "Signal" rings behind the icon, like a ringing bell */
+  .pulse-ring {
+    position: absolute; left: 0; top: 50%;
+    width: 120px; height: 120px; margin: -60px 0 0 0;
+    border-radius: 32px; border: 2px solid rgba(255, 255, 255, 0.55);
+    opacity: 0; z-index: 1; pointer-events: none;
+  }
+
+  .note {
+    position: absolute; z-index: 3;
+    display: flex; align-items: center; gap: 0.55rem;
+    width: calc(100% - 132px); padding: 0.5rem 0.6rem;
+    background: rgba(255, 255, 255, 0.95); color: #1b1340;
+    border-radius: 14px; box-shadow: 0 12px 28px rgba(20, 8, 70, 0.35);
+    font-size: 0.74rem; line-height: 1.25;
+  }
+  .note-emoji {
+    flex: none; display: grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 10px;
+    background: #f1eeff; font-size: 1.1rem;
+  }
+  .note-body { display: grid; min-width: 0; }
+  .note-body strong { font-size: 0.82rem; }
+  .note-body span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note-app { color: #6f6a8c; font-size: 0.66rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  .n1 { top: 4px; right: 0; }
+  .n2 { top: calc(50% - 31px); right: 0; }
+  .n3 { bottom: 4px; right: 0; }
+
+  @media (min-width: 760px) {
+    .scene { width: 430px; height: 380px; }
+    .icon-ring, .pulse-ring { left: 50%; width: 210px; height: 210px; margin: -105px 0 0 -105px; }
+    .icon-ring :global(.hero-icon) { width: 210px; height: 210px; border-radius: 46px; }
+    .pulse-ring { border-radius: 54px; }
+    .note { width: 215px; padding: 0.55rem 0.7rem; font-size: 0.8rem; }
+    .note-body strong { font-size: 0.9rem; }
+    .n1 { top: 4px; left: -36px; right: auto; }
+    .n2 { top: 44%; right: -44px; }
+    .n3 { bottom: 4px; left: -6px; right: auto; }
+  }
+
+  @keyframes pop-in { 0% { opacity: 0; transform: translateY(14px) scale(0.85); } 70% { opacity: 1; transform: translateY(-3px) scale(1.03); } 100% { opacity: 1; transform: none; } }
+  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+  /* Rests most of the time, then rings like a bell */
+  @keyframes bell { 0%, 76%, 100% { rotate: 0deg; } 79% { rotate: 11deg; } 82% { rotate: -9deg; } 85% { rotate: 7deg; } 88% { rotate: -5deg; } 91% { rotate: 2deg; } }
+  @keyframes ripple { 0%, 74% { opacity: 0; transform: scale(1); } 78% { opacity: 0.8; } 100% { opacity: 0; transform: scale(1.55); } }
+  @keyframes icon-in { 0% { opacity: 0; transform: scale(0.7) rotate(-8deg); } 70% { opacity: 1; transform: scale(1.05) rotate(2deg); } 100% { transform: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .icon-ring { animation: icon-in 0.9s cubic-bezier(.2, .8, .2, 1) 0.2s both; }
+    .icon-ring :global(.hero-icon) { animation: float 5s ease-in-out 1.2s infinite, bell 6s ease-in-out 1.5s infinite; transform-origin: 50% 20%; }
+    .pulse-ring { animation: ripple 6s ease-out 1.5s infinite; }
+    .pulse-ring.r2 { animation-delay: 1.8s; }
+    .note { animation: pop-in 0.6s cubic-bezier(.2, .8, .2, 1) both, bob 4.5s ease-in-out infinite; }
+    .n1 { animation-delay: 0.9s, 1.6s; }
+    .n2 { animation-delay: 1.5s, 2.4s; animation-duration: 0.6s, 5s; }
+    .n3 { animation-delay: 2.1s, 3s; animation-duration: 0.6s, 4s; }
+  }
+</style>
