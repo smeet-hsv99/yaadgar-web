@@ -1,0 +1,43 @@
+---
+interface Props {
+  emoji: string;
+  title: string;
+  text: string;
+  /** Position in its row, for a staggered reveal. */
+  delay?: number;
+}
+const { emoji, title, text, delay = 0 } = Astro.props;
+---
+
+<li class="card reveal" style={`--d:${delay}`}>
+  <h3><span class="emoji" aria-hidden="true">{emoji}</span> {title}</h3>
+  <p>{text}</p>
+</li>
+
+<style>
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.3rem; box-shadow: var(--shadow); margin: 0;
+  }
+  h3 { display: flex; align-items: center; gap: 0.5rem; }
+  p { color: var(--muted); margin: 0; }
+  .emoji { display: inline-block; font-size: 1.5rem; line-height: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+    /* While revealing: slow fade/slide with a stagger. */
+    :global(.reveal-ready) .card.reveal {
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2, .7, .2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      transition-delay: calc(var(--d, 0) * 90ms);
+    }
+    /* After revealing: quick hover, no delay. */
+    :global(.reveal-ready) .card.reveal.done { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+    .card:hover,
+    :global(.reveal-ready) .card.reveal.in:hover {
+      transform: translateY(-6px);
+      border-color: var(--primary);
+      box-shadow: 0 14px 34px rgba(91, 63, 224, 0.22);
+    }
+    .card:hover .emoji { animation: ring 0.8s ease; }
+  }
+</style>

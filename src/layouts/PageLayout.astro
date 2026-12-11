@@ -1,0 +1,41 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Big heading at the top of the page. */
+  heading: string;
+  /** Small line under the heading. */
+  subtitle?: string;
+  /** ISO date shown in a <time> element after the subtitle, e.g. "Last updated". */
+  updated?: { iso: string; text: string; label?: string };
+}
+
+const { title, description, path, heading, subtitle, updated } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} path={path}>
+  <div class="page-head">
+    <div class="container narrow">
+      <h1>{heading}</h1>
+      {
+        (subtitle || updated) && (
+          <p>
+            {subtitle}
+            {subtitle && updated && ' · '}
+            {updated && (
+              <>
+                {updated.label ?? 'Last updated'}: <time datetime={updated.iso}>{updated.text}</time>
+              </>
+            )}
+          </p>
+        )
+      }
+    </div>
+  </div>
+  <div class="container narrow prose">
+    <slot />
+  </div>
+</BaseLayout>
