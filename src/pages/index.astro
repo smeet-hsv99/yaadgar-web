@@ -1,0 +1,203 @@
+---
+import { Image, Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import appIcon from '../assets/app-icon.png';
+import previewBirthdays from '../assets/previews/birthdays-festivals.png';
+import previewAddEvent from '../assets/previews/add-event.png';
+import { SITE, PLAY_STORE_URL } from '../config/site';
+import { FEATURES, PRIVACY_POINTS } from '../data/content';
+import { url, absoluteUrl } from '../lib/url';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE.name,
+    description: SITE.description,
+    operatingSystem: `${SITE.minAndroid} or newer`,
+    applicationCategory: 'LifestyleApplication',
+    softwareVersion: SITE.appVersion,
+    inLanguage: ['en', 'gu', 'hi'],
+    url: absoluteUrl(),
+    downloadUrl: PLAY_STORE_URL,
+    image: absoluteUrl('assets/icons/icon-512.png'),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    author: { '@type': 'Organization', name: SITE.maker, email: SITE.email },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: absoluteUrl(),
+    publisher: { '@type': 'Organization', name: SITE.maker },
+  },
+];
+
+const previews = [
+  {
+    src: previewBirthdays,
+    alt: 'Two screens: Birthdays and Anniversaries, and Calendar and Festivals with Diwali, Ekadashi, Uttarayan and Purnima',
+    caption: 'Birthdays, anniversaries, festivals and the Hindu calendar',
+  },
+  {
+    src: previewAddEvent,
+    alt: 'Two screens: adding a birthday event with date, time, repeat and reminder, and the event details page',
+    caption: 'Add an event and choose when to be reminded',
+  },
+];
+---
+
+<BaseLayout
+  title="Yaadgar: Birthday Reminders, Alarms & Hindu Calendar"
+  description={SITE.description}
+  path=""
+  verification
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <h1 class="rise">{SITE.name}</h1>
+        <p class="tagline rise" style="--d:1">{SITE.tagline}</p>
+        <p class="rise" style="--d:2">
+          Yaadgar helps you remember birthdays, anniversaries, meetings and festivals. It has reminders, alarms, a Hindu
+          (Panchang) calendar and ready-to-send wishes, in English, Gujarati and Hindi. Your events stay on your phone,
+          and you don't need an account.
+        </p>
+        <div class="btn-row rise" style="--d:3">
+          <a class="btn btn-light" href={PLAY_STORE_URL} rel="noopener noreferrer">
+            Get it on Google Play {SITE.playComingSoon && <span class="badge">Coming soon</span>}
+          </a>
+          <a class="btn btn-outline" href={url('privacy-policy/')}>Read the Privacy Policy</a>
+        </div>
+        <p class="note rise" style="--d:4">
+          Free Android app with ads. Version {SITE.appVersion}. Needs {SITE.minAndroid} or newer.
+        </p>
+      </div>
+      <div class="hero-art">
+        <Image
+          class="hero-icon"
+          src={appIcon}
+          alt="Yaadgar app icon: a calendar with a heart and a golden bell"
+          width={220}
+          height={220}
+          densities={[1, 2]}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <span class="spark s1" aria-hidden="true">✦</span>
+        <span class="spark s2" aria-hidden="true">✦</span>
+        <span class="spark s3" aria-hidden="true">✦</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="features-title">
+    <div class="container">
+      <h2 id="features-title" class="section-title reveal">Everything you need to never miss a date</h2>
+      <p class="section-lead reveal">
+        Simple to use, works without the internet, and made for Indian calendars and festivals.
+      </p>
+      <ul class="cards">
+        {FEATURES.map((f, i) => <FeatureCard {...f} delay={i % 3} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="shots-title">
+    <div class="container">
+      <h2 id="shots-title" class="section-title reveal">A look at Yaadgar</h2>
+      <p class="section-lead reveal">Design previews. The screens in the app may look a little different.</p>
+      <div class="shots">
+        {
+          previews.map((p, i) => (
+            <figure class="reveal" style={`--d:${i}`}>
+              <Picture
+                src={p.src}
+                alt={p.alt}
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                widths={[480, 720, 1000]}
+                sizes="(min-width: 1080px) 520px, (min-width: 760px) 50vw, 100vw"
+                loading="lazy"
+              />
+              <figcaption>{p.caption}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-title">
+    <div class="container narrow">
+      <h2 id="privacy-title" class="section-title reveal">Your data stays on your phone</h2>
+      <div class="privacy-box reveal">
+        <ul>
+          {PRIVACY_POINTS.map((p) => <li>{p}</li>)}
+        </ul>
+        <p><a class="btn btn-primary" href={url('privacy-policy/')}>Read the full Privacy Policy</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary) 45%, var(--magenta));
+    background-size: 200% 200%;
+    color: #fff;
+    padding: 3.5rem 0 3rem;
+  }
+  .hero-inner { display: grid; gap: 2rem; align-items: center; }
+  .hero h1 { color: #fff; margin-bottom: 0.3em; }
+  .tagline { font-size: clamp(1.15rem, 3.5vw, 1.45rem); font-weight: 600; margin-bottom: 0.8em; color: #fff; }
+  .hero p { color: #f1eeff; max-width: 38rem; }
+  .hero .note { font-size: 0.9rem; color: #e6defd; }
+  .hero-art { position: relative; justify-self: start; }
+  .hero-art :global(.hero-icon) { width: 160px; height: 160px; border-radius: 36px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
+  .spark { display: none; }
+  @media (min-width: 760px) {
+    .hero { padding: 5rem 0 4.5rem; }
+    .hero-inner { grid-template-columns: 1fr auto; }
+    .hero-art { justify-self: end; }
+    .hero-art :global(.hero-icon) { width: 220px; height: 220px; border-radius: 48px; }
+  }
+
+  .cards { display: grid; gap: 1rem; grid-template-columns: 1fr; list-style: none; padding: 0; margin: 0; }
+  @media (min-width: 560px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+
+  .shots { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .shots { grid-template-columns: 1fr 1fr; } }
+  .shots figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .shots :global(img) { width: 100%; height: auto; }
+  .shots figcaption { padding: 0.75rem 1rem; color: var(--muted); font-size: 0.9rem; }
+
+  .privacy-box {
+    display: grid; gap: 1rem; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow);
+  }
+  .privacy-box ul { margin: 0; padding-left: 1.2rem; }
+  .privacy-box p { margin: 0; }
+
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.7) rotate(-8deg); } 70% { opacity: 1; transform: scale(1.05) rotate(2deg); } 100% { transform: none; } }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(-2deg); } }
+  @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(90deg); } }
+  @keyframes glow { 0%, 100% { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); } 50% { box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), 0 0 40px 6px rgba(255, 190, 240, 0.35); } }
+  @keyframes drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { animation: drift 16s ease-in-out infinite; }
+    .rise { animation: rise 0.7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
+    .hero-art { animation: pop 0.9s cubic-bezier(.2, .8, .2, 1) 0.25s both; }
+    .hero-art :global(.hero-icon) { animation: float 5s ease-in-out 1.2s infinite, glow 5s ease-in-out 1.2s infinite; }
+    .spark { display: block; position: absolute; color: #fff3c4; font-size: 1.4rem; pointer-events: none; animation: twinkle 2.6s ease-in-out infinite; }
+    .s1 { top: -6%; right: -4%; }
+    .s2 { bottom: 8%; left: -10%; font-size: 1rem; animation-delay: 0.9s; }
+    .s3 { top: 40%; right: -14%; font-size: 0.9rem; animation-delay: 1.7s; }
+    .shots :global(img) { transition: transform 0.5s ease; }
+    .shots figure:hover :global(img) { transform: scale(1.04); }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout
+  title="Page not found | Yaadgar"
+  description="This page could not be found on the Yaadgar website."
+  path="404.html"
+  noindex
+>
+  <div class="container narrow error-page">
+    <p class="code">404</p>
+    <h1>Page not found</h1>
+    <p>Sorry, we could not find this page. It may have moved, or the link may be wrong.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href={url()}>Back to Home</a>
+      <a class="btn btn-primary" href={url('support/')}>Get support</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .error-page { text-align: center; padding-top: 4rem; padding-bottom: 4rem; }
+  .code { font-size: clamp(4rem, 18vw, 7rem); font-weight: 800; line-height: 1; color: var(--link); margin: 0; }
+  .btn-row { justify-content: center; }
+
+  @keyframes bounce-in { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.12); } 80% { transform: scale(0.96); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .code { animation: bounce-in 0.8s cubic-bezier(.2, .8, .2, 1) both; }
+    h1, .code + h1 + p, .btn-row { animation: rise 0.6s ease 0.35s both; }
+  }
+</style>
