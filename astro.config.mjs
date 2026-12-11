@@ -5,7 +5,9 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://smeet-hsv99.github.io',
   base: '/yaadgar-web',
-  trailingSlash: 'always',
+  // Links are always written with a trailing slash; 'ignore' lets any URL (with or without it)
+  // reach a page or the custom 404 page, the same as on GitHub Pages.
+  trailingSlash: 'ignore',
   build: {
     format: 'directory',
     // Small CSS stays inline; this keeps pages fast.
