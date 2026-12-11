@@ -24,7 +24,7 @@ export const SITE = {
   legalUpdated: { iso: '2026-12-10', text: '10 December 2026' },
 
   /** Google Search Console HTML-tag code for THIS site (only the content="..." value). Empty = no tag. */
-  googleSiteVerification: '',
+  googleSiteVerification: '7jsgAoZYRs41Lh0f6HDqln5uzmaziahe3cPg6EBGwZY',
 
   themeColor: '#5b3fe0',
   backgroundColor: '#faf9ff',
